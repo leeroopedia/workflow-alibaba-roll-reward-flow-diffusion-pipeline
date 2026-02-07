@@ -1,0 +1,80 @@
+# Reward Flow Diffusion Pipeline Configuration
+# Optimizes video diffusion models using reward signals with LoRA fine-tuning.
+
+# Experiment settings
+exp_name: "reward_fl_training"
+seed: 42
+output_dir: ./output
+logging_dir: ./output/logs
+
+# Checkpoint settings
+checkpoint:
+  save_steps: 25
+  output_dir: ./output/checkpoints
+  max_to_keep: 5
+
+# Training settings
+max_steps: 200
+logging_steps: 1
+resume_from_checkpoint: false
+train_batch_size: 8
+max_grad_norm: 1.0
+
+# Model configuration
+model:
+  # Path to JSON file listing diffusion model component paths
+  # (T5 text encoder, VAE, DiT transformer, CLIP encoder)
+  model_paths: null  # Required: path to wan22_paths.json
+  tokenizer_path: null  # Required: path to UMT5-XXL tokenizer
+  reward_model_path: null  # Required: path to face analysis ONNX models
+
+  # LoRA configuration
+  lora_base_model: dit2  # Which model component to apply LoRA to
+  lora_target_modules: "q,k,v,o,ffn.0,ffn.2"
+  lora_rank: 32
+
+  # Diffusion inference settings
+  num_inference_steps: 8
+  mid_timestep: 4  # Steps 0..(mid-1) run without gradients
+  final_timestep: 7  # Last denoising step
+  max_timestep_boundary: 1.0
+  min_timestep_boundary: 0.9
+
+  # Trainable model components
+  trainable_models: dit2
+
+  # Gradient checkpointing
+  use_gradient_checkpointing: true
+  use_gradient_checkpointing_offload: true
+
+  # Extra inputs (comma-separated: input_image, end_image, reference_image)
+  extra_inputs: "input_image"
+
+# Optimizer and scheduler
+optimizer:
+  learning_rate: 2.5e-6
+  lr_scheduler_type: constant
+  warmup_steps: 10
+  num_train_epochs: 1
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 1
+
+# Data configuration
+data:
+  metadata_path: null  # Required: path to dataset metadata CSV
+  video_max_pixels: 230400  # 480 * 480
+  height_division_factor: 16
+  width_division_factor: 16
+  repeat: 100
+
+# DeepSpeed configuration
+deepspeed:
+  stage: 2
+  cpu_offload: true
+  # Full ZeRO-2 config can be provided as a JSON file
+  config_file: null
+
+# Distributed settings
+distributed:
+  num_gpus: 8
+  strategy: diffusion_deepspeed_train

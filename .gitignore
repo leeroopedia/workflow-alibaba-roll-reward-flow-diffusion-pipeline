@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Outputs
+output/
+output_video/
+*.mp4
+*.avi
+
+# Model weights
+*.pth
+*.safetensors
+*.onnx
+*.bin
+
+# Logs
+logs/
+*.log
+wandb/
+
+# Data
+data/
+!data/.gitkeep
+
+# Config overrides
+*.hydra/
